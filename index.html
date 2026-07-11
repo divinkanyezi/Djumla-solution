@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Djumla Solution — Services informatiques à Lubumbashi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='6' y='6' width='388' height='388' rx='86' fill='%230D0C0A'/%3E%3Crect x='6' y='6' width='388' height='388' rx='86' fill='none' stroke='%23D4AF37' stroke-opacity='0.4' stroke-width='6'/%3E%3Cpath stroke='%23D4AF37' fill='none' stroke-linecap='round' stroke-width='11' d='M255 118a80 80 0 0 1 0 113'/%3E%3Ccircle cx='240' cy='174.5' r='12' fill='%23D4AF37'/%3E%3Cpath transform='translate(100,170)' d='M0 0h58c48 0 79 30 79 76s-31 76-79 76h-58V0Zm40 34v84h16c27 0 42-15.5 42-42s-15-42-42-42h-16Z' fill='%23D4AF37'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070605;
+    --bg-alt:#0D0C0A;
+    --surface:#151310;
+    --surface-hi:#1D1A15;
+    --border:rgba(212,175,55,0.16);
+    --border-soft:rgba(255,255,255,0.06);
+    --text:#F3EFE6;
+    --text-muted:#9C9587;
+    --gold:#D4AF37;
+    --gold-light:#EBCD73;
+    --gold-deep:#8A6A21;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.6; overflow-x:hidden;}
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif; font-weight:600; letter-spacing:-0.01em;}
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .container{max-width:1180px; margin:0 auto; padding:0 28px;}
+  section{position:relative;}
+  ::selection{background:var(--gold); color:#100D06;}
+  svg{display:block;}
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}}
+
+  /* ---------- Header ---------- */
+  header{position:fixed; top:0; left:0; right:0; z-index:200; background:rgba(7,6,5,0.78); backdrop-filter:blur(14px); border-bottom:1px solid var(--border-soft);}
+  .nav-wrap{display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:1180px; margin:0 auto;}
+  .logo{display:flex; align-items:center; gap:10px; font-family:'Space Grotesk'; font-weight:700; font-size:1.12rem;}
+  .logo-mark{width:32px;height:32px;flex-shrink:0;}
+  nav ul{display:flex; gap:30px; align-items:center;}
+  nav a.nav-link{font-size:0.92rem; color:var(--text-muted); transition:color .2s; position:relative;}
+  nav a.nav-link:hover, nav a.nav-link:focus-visible{color:var(--text);}
+  nav a.nav-link::after{content:"";position:absolute; left:0; bottom:-6px; width:0; height:1.5px; background:var(--gold); transition:width .25s;}
+  nav a.nav-link:hover::after{width:100%;}
+  .btn{display:inline-flex; align-items:center; gap:8px; padding:11px 22px; border-radius:999px; font-weight:600; font-size:0.9rem; border:1px solid transparent; cursor:pointer; transition:transform .2s, box-shadow .2s, background .2s, border-color .2s; white-space:nowrap;}
+  .btn-primary{background:linear-gradient(135deg,var(--gold-light),var(--gold)); color:#171204;}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 26px -10px rgba(212,175,55,0.5);}
+  .btn-ghost{border-color:var(--border); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold-light);}
+  .btn-outline-sm{border:1px solid var(--border); color:var(--text-muted); padding:9px 18px; font-size:0.85rem;}
+  .btn-outline-sm:hover{border-color:var(--gold); color:var(--gold-light);}
+  .btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+  .burger{display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:6px;}
+  .burger span{width:22px; height:2px; background:var(--text); display:block;}
+
+  /* ---------- Hero ---------- */
+  .hero{min-height:100vh; display:flex; align-items:center; position:relative; padding:150px 0 90px; overflow:hidden;}
+  #network-canvas{position:absolute; inset:0; width:100%; height:100%; opacity:0.6;}
+  .hero-inner{position:relative; z-index:2; display:grid; grid-template-columns:1.1fr 0.9fr; gap:50px; align-items:center;}
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono'; font-size:0.76rem; color:var(--gold-light); border:1px solid var(--gold-deep); background:rgba(212,175,55,0.06); padding:6px 14px; border-radius:999px; margin-bottom:22px;}
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--gold); box-shadow:0 0 10px var(--gold);}
+  .hero h1{font-size:clamp(2.2rem, 4.8vw, 3.5rem); line-height:1.1; margin-bottom:22px;}
+  .hero h1 .accent{color:var(--gold);}
+  .hero p.lead{font-size:1.06rem; color:var(--text-muted); max-width:520px; margin-bottom:34px;}
+  .hero-ctas{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:46px;}
+  .hero-stats{display:flex; gap:34px; flex-wrap:wrap; border-top:1px solid var(--border-soft); padding-top:24px;}
+  .hstat-num{font-family:'Space Grotesk'; font-size:1.55rem; font-weight:700; color:var(--gold-light);}
+  .hstat-label{font-size:0.78rem; color:var(--text-muted); margin-top:2px;}
+  .hero-visual{position:relative; z-index:2;}
+
+  /* ---------- Section headers ---------- */
+  .section-head{max-width:640px; margin-bottom:52px;}
+  .section-head .eyebrow{color:var(--gold-light);}
+  .section-head h2{font-size:clamp(1.65rem, 3.2vw, 2.3rem); margin-bottom:14px;}
+  .section-head p{color:var(--text-muted); font-size:1rem;}
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- About ---------- */
+  .about{padding:100px 0; border-top:1px solid var(--border-soft);}
+  .about-grid{display:grid; grid-template-columns:0.9fr 1.1fr; gap:56px; align-items:center;}
+  .about-art{aspect-ratio:1/1; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); display:flex; align-items:center; justify-content:center; padding:30px;}
+  .about-facts{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:30px;}
+  .fact{border-top:1px solid var(--border-soft); padding-top:14px;}
+  .fact-num{font-family:'Space Grotesk'; font-size:1.1rem; color:var(--gold-light); font-weight:700;}
+  .fact-label{font-size:0.8rem; color:var(--text-muted);}
+
+  /* ---------- Services ---------- */
+  .services{padding:110px 0 100px; background:var(--bg-alt); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);}
+  .filter-bar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:40px;}
+  .filter-btn{border:1px solid var(--border); background:transparent; color:var(--text-muted); padding:9px 18px; border-radius:999px; font-size:0.85rem; cursor:pointer; transition:.2s;}
+  .filter-btn:hover{color:var(--text); border-color:var(--gold-deep);}
+  .filter-btn.active{background:var(--gold); color:#171204; border-color:var(--gold);}
+  .services-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  .service-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:30px 26px; transition:transform .25s, border-color .25s, background .25s;}
+  .service-card:hover{transform:translateY(-6px); border-color:var(--gold-deep); background:var(--surface-hi);}
+  .service-icon{width:46px;height:46px;border-radius:11px; display:flex; align-items:center; justify-content:center; background:rgba(212,175,55,0.08); margin-bottom:20px;}
+  .service-card h3{font-size:1.1rem; margin-bottom:10px;}
+  .service-card p{color:var(--text-muted); font-size:0.9rem;}
+  .service-card.hidden{display:none;}
+
+  /* ---------- Portfolio ---------- */
+  .portfolio{padding:110px 0;}
+  .port-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  .port-card{border:1px solid var(--border-soft); border-radius:var(--radius); overflow:hidden; background:var(--surface); cursor:pointer; transition:.25s;}
+  .port-card:hover{border-color:var(--gold-deep); transform:translateY(-4px);}
+  .port-thumb{aspect-ratio:16/10; background:var(--bg-alt); display:flex; align-items:center; justify-content:center; padding:18px;}
+  .port-info{padding:20px 22px 24px;}
+  .port-tag{font-family:'JetBrains Mono'; font-size:0.7rem; color:var(--gold-light); display:block; margin-bottom:8px;}
+  .port-info h3{font-size:1.02rem; margin-bottom:6px;}
+  .port-info p{font-size:0.85rem; color:var(--text-muted);}
+
+  /* ---------- Process ---------- */
+  .process{padding:110px 0; background:var(--bg-alt); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);}
+  .process-item{display:grid; grid-template-columns:90px 1fr; gap:24px; padding:28px 0; border-top:1px solid var(--border-soft);}
+  .process-item:last-child{border-bottom:1px solid var(--border-soft);}
+  .process-num{font-family:'JetBrains Mono'; font-size:1.5rem; color:var(--gold-light); font-weight:500;}
+  .process-item h3{font-size:1.14rem; margin-bottom:8px;}
+  .process-item p{color:var(--text-muted); font-size:0.94rem; max-width:600px;}
+
+  /* ---------- Configurateur ---------- */
+  .configurator{padding:110px 0;}
+  .config-box{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:40px;}
+  .config-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:26px; margin-bottom:30px;}
+  .config-group label.group-label{display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;}
+  .option-set{display:flex; flex-direction:column; gap:8px;}
+  .option-chip{border:1px solid var(--border-soft); background:var(--bg); border-radius:9px; padding:12px 14px; font-size:0.88rem; cursor:pointer; transition:.2s; text-align:left;}
+  .option-chip:hover{border-color:var(--gold-deep);}
+  .option-chip.selected{border-color:var(--gold); background:rgba(212,175,55,0.08); color:var(--gold-light);}
+  .config-summary{border-top:1px solid var(--border-soft); padding-top:26px; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap;}
+  #configSummaryText{font-size:0.92rem; color:var(--text-muted); max-width:640px;}
+  #configSummaryText strong{color:var(--gold-light); font-weight:600;}
+
+  /* ---------- Team ---------- */
+  .team{padding:110px 0; background:var(--bg-alt); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);}
+  .team-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:22px;}
+  .team-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:26px; text-align:center; transition:.2s;}
+  .team-card:hover{border-color:var(--gold-deep);}
+  .avatar-ring{width:78px;height:78px; border-radius:50%; margin:0 auto 18px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--gold-light),var(--gold-deep)); font-family:'Space Grotesk'; font-weight:700; font-size:1.3rem; color:#141005;}
+  .team-card h4{font-size:1rem; margin-bottom:3px;}
+  .team-role{font-size:0.8rem; color:var(--gold-light); margin-bottom:10px; font-family:'JetBrains Mono';}
+  .team-bio{font-size:0.85rem; color:var(--text-muted); margin-bottom:14px;}
+  .team-links{display:flex; justify-content:center; gap:10px;}
+  .team-links a{width:30px;height:30px;border-radius:8px; border:1px solid var(--border-soft); display:flex; align-items:center; justify-content:center; font-size:0.75rem; color:var(--text-muted); transition:.2s;}
+  .team-links a:hover{border-color:var(--gold); color:var(--gold-light);}
+
+  /* ---------- Advantages ---------- */
+  .advantages{padding:100px 0;}
+  .adv-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:22px;}
+  .adv-num{font-family:'JetBrains Mono'; color:var(--gold-light); font-size:0.85rem; margin-bottom:14px;}
+  .adv-card h3{font-size:1.02rem; margin-bottom:8px;}
+  .adv-card p{font-size:0.88rem; color:var(--text-muted);}
+
+  /* ---------- Testimonials ---------- */
+  .testimonials{padding:110px 0; background:var(--bg-alt); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);}
+  .test-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  .test-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:28px;}
+  .test-quote{font-size:0.95rem; color:var(--text); margin-bottom:22px;}
+  .test-person{display:flex; align-items:center; gap:12px;}
+  .avatar-sm{width:36px;height:36px;border-radius:50%; background:linear-gradient(135deg,var(--gold-light),var(--gold-deep)); flex-shrink:0;}
+  .test-name{font-size:0.88rem; font-weight:600;}
+  .test-role{font-size:0.76rem; color:var(--text-muted);}
+
+  /* ---------- FAQ ---------- */
+  .faq{padding:110px 0;}
+  .faq-list{max-width:820px;}
+  .faq-item{border-top:1px solid var(--border-soft);}
+  .faq-item:last-child{border-bottom:1px solid var(--border-soft);}
+  .faq-q{width:100%; text-align:left; background:none; border:none; color:var(--text); padding:22px 0; display:flex; justify-content:space-between; align-items:center; gap:20px; cursor:pointer; font-size:1rem; font-family:'Space Grotesk'; font-weight:600;}
+  .faq-q .plus{color:var(--gold); font-size:1.3rem; transition:transform .25s; flex-shrink:0;}
+  .faq-item.open .faq-q .plus{transform:rotate(45deg);}
+  .faq-a{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+  .faq-a p{color:var(--text-muted); font-size:0.92rem; padding-bottom:22px; max-width:640px;}
+
+  /* ---------- Offres (sans tarifs) ---------- */
+  .offers{padding:110px 0; background:var(--bg-alt); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);}
+  .offer-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; align-items:stretch;}
+  .offer-card{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:32px 28px; display:flex; flex-direction:column;}
+  .offer-card.featured{border-color:var(--gold); background:var(--surface-hi); position:relative;}
+  .offer-card.featured::before{content:"Le plus choisi"; position:absolute; top:-13px; right:24px; background:var(--gold); color:#171204; font-size:0.68rem; font-weight:700; padding:4px 12px; border-radius:999px; font-family:'JetBrains Mono';}
+  .offer-card h3{font-size:1.1rem; margin-bottom:8px;}
+  .offer-card .desc{font-size:0.85rem; color:var(--text-muted); margin-bottom:22px;}
+  .offer-tag{font-family:'JetBrains Mono'; font-size:0.78rem; color:var(--gold-light); border:1px solid var(--gold-deep); display:inline-block; padding:5px 12px; border-radius:999px; margin-bottom:24px; width:fit-content;}
+  .offer-features{margin-bottom:28px; flex-grow:1;}
+  .offer-features li{font-size:0.88rem; color:var(--text-muted); padding:8px 0; border-top:1px solid var(--border-soft); display:flex; gap:10px;}
+  .offer-features li:first-child{border-top:none;}
+  .offer-features li::before{content:"✓"; color:var(--gold); font-weight:700;}
+  .offer-card .btn{width:100%; justify-content:center;}
+
+  /* ---------- Contact ---------- */
+  .contact{padding:110px 0 60px;}
+  .contact-grid{display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px;}
+  .contact-info h2{font-size:clamp(1.65rem,3.2vw,2.2rem); margin-bottom:16px;}
+  .contact-info p{color:var(--text-muted); margin-bottom:30px; max-width:440px;}
+  .info-row{display:flex; gap:14px; margin-bottom:20px; align-items:flex-start;}
+  .info-icon{width:38px;height:38px;border-radius:10px; background:rgba(212,175,55,0.08); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .info-row h4{font-size:0.9rem; margin-bottom:3px;}
+  .info-row p{font-size:0.85rem; color:var(--text-muted); margin:0;}
+  .legal-box{margin-top:30px; padding-top:24px; border-top:1px solid var(--border-soft); font-size:0.78rem; color:var(--text-muted); line-height:1.8;}
+  form{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius); padding:34px;}
+  .form-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .field{display:flex; flex-direction:column; gap:8px; margin-bottom:16px;}
+  .field label{font-size:0.8rem; color:var(--text-muted);}
+  .field input, .field textarea, .field select{background:var(--bg); border:1px solid var(--border-soft); border-radius:9px; padding:12px 14px; color:var(--text); font-family:'Inter'; font-size:0.92rem; resize:vertical;}
+  .field input:focus, .field textarea:focus, .field select:focus{outline:2px solid var(--gold); outline-offset:1px; border-color:var(--gold);}
+  .form-note{font-size:0.78rem; color:var(--text-muted); margin-top:6px;}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--border-soft); padding:60px 0 30px;}
+  .footer-grid{display:grid; grid-template-columns:1.4fr repeat(3,1fr); gap:40px; margin-bottom:44px;}
+  .footer-brand p{color:var(--text-muted); font-size:0.87rem; margin-top:14px; max-width:280px;}
+  .newsletter{display:flex; gap:8px; margin-top:20px;}
+  .newsletter input{flex:1; background:var(--surface); border:1px solid var(--border-soft); border-radius:9px; padding:10px 12px; color:var(--text); font-size:0.85rem;}
+  .footer-col h4{font-size:0.85rem; margin-bottom:16px; color:var(--text-muted); font-family:'JetBrains Mono'; font-weight:500; text-transform:uppercase; letter-spacing:0.04em;}
+  .footer-col li{margin-bottom:10px;}
+  .footer-col a{font-size:0.89rem; color:var(--text); transition:color .2s;}
+  .footer-col a:hover{color:var(--gold-light);}
+  .footer-bottom{display:flex; justify-content:space-between; align-items:center; padding-top:24px; border-top:1px solid var(--border-soft); font-size:0.78rem; color:var(--text-muted); flex-wrap:wrap; gap:12px;}
+  .socials{display:flex; gap:14px;}
+  .socials a{width:34px;height:34px;border-radius:9px; border:1px solid var(--border-soft); display:flex; align-items:center; justify-content:center; font-size:0.8rem; transition:.2s;}
+  .socials a:hover{border-color:var(--gold); color:var(--gold-light);}
+
+  /* ---------- Modals ---------- */
+  .modal-overlay{position:fixed; inset:0; background:rgba(4,3,2,0.78); backdrop-filter:blur(4px); z-index:500; display:none; align-items:center; justify-content:center; padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal-box{background:var(--surface-hi); border:1px solid var(--border); border-radius:var(--radius); padding:34px; width:100%; max-width:440px; position:relative; max-height:90vh; overflow-y:auto;}
+  .modal-close{position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer; line-height:1;}
+  .modal-close:hover{color:var(--gold-light);}
+  .modal-box h3{font-size:1.2rem; margin-bottom:8px;}
+  .modal-box .modal-sub{font-size:0.86rem; color:var(--text-muted); margin-bottom:24px;}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:960px){
+    nav ul{position:fixed; top:68px; left:0; right:0; background:var(--bg-alt); flex-direction:column; padding:26px 28px; gap:18px; border-bottom:1px solid var(--border-soft); transform:translateY(-140%); transition:transform .3s; align-items:flex-start;}
+    nav ul.open{transform:translateY(0);}
+    .burger{display:flex;}
+    .hero-inner{grid-template-columns:1fr;}
+    .hero-visual{display:none;}
+    .about-grid{grid-template-columns:1fr;}
+    .services-grid, .port-grid, .test-grid, .offer-grid{grid-template-columns:repeat(2,1fr);}
+    .adv-grid, .team-grid{grid-template-columns:repeat(2,1fr);}
+    .config-grid{grid-template-columns:1fr;}
+    .contact-grid{grid-template-columns:1fr; gap:40px;}
+    .footer-grid{grid-template-columns:1fr 1fr; gap:30px;}
+  }
+  @media (max-width:560px){
+    .services-grid, .port-grid, .test-grid, .offer-grid, .adv-grid, .team-grid{grid-template-columns:1fr;}
+    .form-row{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr;}
+    .hero-stats{gap:20px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <a href="#top" class="logo">
+      <svg class="logo-mark" viewBox="0 0 400 400" fill="none">
+        <defs><linearGradient id="goldGradNav" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F3DA8C"/><stop offset="45%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#9C7A24"/></linearGradient></defs>
+        <rect x="6" y="6" width="388" height="388" rx="86" fill="#0D0C0A"/>
+        <rect x="6" y="6" width="388" height="388" rx="86" fill="none" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="4"/>
+        <g stroke="url(#goldGradNav)" fill="none" stroke-linecap="round">
+          <path d="M255 118a80 80 0 0 1 0 113" stroke-width="10"/>
+          <path d="M272 101a104 104 0 0 1 0 147" stroke-width="9" stroke-opacity="0.6"/>
+        </g>
+        <circle cx="240" cy="174.5" r="11" fill="url(#goldGradNav)"/>
+        <path transform="translate(100,170)" d="M0 0h58c48 0 79 30 79 76s-31 76-79 76h-58V0Zm40 34v84h16c27 0 42-15.5 42-42s-15-42-42-42h-16Z" fill="url(#goldGradNav)"/>
+      </svg>
+      Djumla Solution
+    </a>
+    <nav>
+      <ul id="navList">
+        <li><a class="nav-link" href="#services">Services</a></li>
+        <li><a class="nav-link" href="#realisations">Réalisations</a></li>
+        <li><a class="nav-link" href="#equipe">Équipe</a></li>
+        <li><a class="nav-link" href="#offres">Offres</a></li>
+        <li><a class="nav-link" href="#faq">FAQ</a></li>
+        <li><a class="nav-link" href="#contact">Contact</a></li>
+        <li><button class="btn btn-outline-sm" onclick="openModal('modalClient')">Espace client</button></li>
+        <li><button class="btn btn-primary" onclick="openModal('modalQuote')">Demander un devis</button></li>
+      </ul>
+    </nav>
+    <button class="burger" id="burgerBtn" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="network-canvas"></canvas>
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>SERVICES INFORMATIQUES À LUBUMBASHI</span>
+      <h1>L'infrastructure <span class="accent">informatique</span> de votre entreprise, entre de bonnes mains.</h1>
+      <p class="lead">Djumla Solution installe, sécurise et maintient les systèmes informatiques de votre entreprise — réseaux, support IT, vidéosurveillance et connexion internet par satellite.</p>
+      <div class="hero-stats">
+        <div><div class="hstat-num">100%</div><div class="hstat-label">interventions locales</div></div>
+        <div><div class="hstat-num">24/7</div><div class="hstat-label">support disponible</div></div>
+        <div><div class="hstat-num">5+</div><div class="hstat-label">domaines d'expertise</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg viewBox="0 0 420 420" width="100%">
+        <circle cx="210" cy="210" r="180" fill="none" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="1"/>
+        <circle cx="210" cy="210" r="130" fill="none" stroke="#D4AF37" stroke-opacity="0.28" stroke-width="1"/>
+        <g stroke="#D4AF37" stroke-width="1.4" stroke-opacity="0.55" fill="none">
+          <path d="M210 60 V150 M210 270 V360 M60 210 H150 M270 210 H360"/>
+          <path d="M105 105 L165 165 M255 255 L315 315 M315 105 L255 165 M165 255 L105 315"/>
+        </g>
+        <g fill="#D4AF37">
+          <circle cx="210" cy="60" r="5"/><circle cx="210" cy="360" r="5"/>
+          <circle cx="60" cy="210" r="5"/><circle cx="360" cy="210" r="5"/>
+          <circle cx="105" cy="105" r="4"/><circle cx="315" cy="315" r="4"/>
+          <circle cx="315" cy="105" r="4"/><circle cx="105" cy="315" r="4"/>
+          <circle cx="210" cy="210" r="9"/>
+        </g>
+        <path d="M188 235V185h20.5c15 0 24.5 8.8 24.5 23s-9.5 23-24.5 23H188Zm11.5-9.9h7.5c8.4 0 13.5-4.6 13.5-13.1s-5.1-13.1-13.5-13.1h-7.5v26.2Z" fill="#EBCD73"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="apropos">
+  <div class="container about-grid">
+    <div class="about-art reveal">
+      <svg viewBox="0 0 240 240" width="100%">
+        <rect x="20" y="30" width="200" height="130" rx="8" fill="none" stroke="#D4AF37" stroke-width="1.3" stroke-opacity="0.5"/>
+        <rect x="20" y="30" width="200" height="18" rx="8" fill="#D4AF37" fill-opacity="0.12"/>
+        <circle cx="32" cy="39" r="2.6" fill="#D4AF37"/><circle cx="42" cy="39" r="2.6" fill="#D4AF37" fill-opacity="0.5"/><circle cx="52" cy="39" r="2.6" fill="#D4AF37" fill-opacity="0.3"/>
+        <rect x="34" y="66" width="70" height="8" rx="2" fill="#D4AF37" fill-opacity="0.7"/>
+        <rect x="34" y="82" width="150" height="6" rx="2" fill="#D4AF37" fill-opacity="0.25"/>
+        <rect x="34" y="94" width="120" height="6" rx="2" fill="#D4AF37" fill-opacity="0.25"/>
+        <rect x="34" y="112" width="50" height="34" rx="4" fill="#D4AF37" fill-opacity="0.15" stroke="#D4AF37" stroke-opacity="0.4"/>
+        <rect x="94" y="112" width="50" height="34" rx="4" fill="#D4AF37" fill-opacity="0.15" stroke="#D4AF37" stroke-opacity="0.4"/>
+        <rect x="154" y="112" width="50" height="34" rx="4" fill="#D4AF37" fill-opacity="0.15" stroke="#D4AF37" stroke-opacity="0.4"/>
+        <rect x="45" y="185" width="150" height="26" rx="13" fill="none" stroke="#D4AF37" stroke-opacity="0.4"/>
+        <circle cx="120" cy="198" r="16" fill="#D4AF37" fill-opacity="0.2" stroke="#D4AF37"/>
+      </svg>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow"><span class="dot"></span>QUI SOMMES-NOUS</span>
+      <h2>Une entreprise congolaise au service de votre informatique</h2>
+      <p style="color:var(--text-muted); font-size:1rem; max-width:560px;">Basée à Lubumbashi, Djumla Solution accompagne les entreprises de la région dans la mise en place et la sécurisation de leur infrastructure informatique. Notre nom, tiré du terme « jumla » — l'ensemble, le tout — reflète notre approche : réunir sous un même toit toutes les compétences techniques dont une entreprise a besoin pour fonctionner sereinement.</p>
+      <div class="about-facts">
+        <div class="fact"><div class="fact-num">Lubumbashi</div><div class="fact-label">Basée en RD Congo</div></div>
+        <div class="fact"><div class="fact-num">5+</div><div class="fact-label">Domaines de services</div></div>
+        <div class="fact"><div class="fact-num">Présentiel</div><div class="fact-label">& à distance</div></div>
+        <div class="fact"><div class="fact-num">7j/7</div><div class="fact-label">Support disponible</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>NOS SERVICES</span>
+      <h2>Une offre complète, pensée pour grandir avec vous</h2>
+      <p>Filtrez par domaine pour explorer nos prestations en détail.</p>
+    </div>
+    <div class="filter-bar reveal">
+      <button class="filter-btn active" onclick="filterServices('all', this)">Tous</button>
+      <button class="filter-btn" onclick="filterServices('reseau', this)">Réseaux</button>
+      <button class="filter-btn" onclick="filterServices('support', this)">Support</button>
+      <button class="filter-btn" onclick="filterServices('secu', this)">Sécurité</button>
+      <button class="filter-btn" onclick="filterServices('connect', this)">Connectivité</button>
+    </div>
+    <div class="services-grid" id="servicesGrid">
+      <div class="service-card reveal" data-cat="reseau">
+        <div class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M7 10v3h10v-3M12 15v-2"/></svg></div>
+        <h3>Installation de réseaux informatiques</h3><p>Câblage, configuration et mise en place de réseaux locaux fiables et évolutifs pour votre entreprise.</p>
+      </div>
+      <div class="service-card reveal" data-cat="support">
+        <div class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><circle cx="7.5" cy="7" r=".8" fill="#D4AF37"/><circle cx="7.5" cy="17" r=".8" fill="#D4AF37"/></svg></div>
+        <h3>Support IT</h3><p>Assistance technique en présentiel ou à distance, pour résoudre rapidement vos incidents informatiques.</p>
+      </div>
+      <div class="service-card reveal" data-cat="reseau">
+        <div class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
+        <h3>Administration réseau</h3><p>Supervision, configuration et gestion continue de votre parc informatique et de vos serveurs.</p>
+      </div>
+      <div class="service-card reveal" data-cat="secu">
+        <div class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><rect x="5" y="9" width="14" height="11" rx="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/><circle cx="12" cy="14" r="1.6" fill="#D4AF37"/></svg></div>
+        <h3>Vidéosurveillance</h3><p>Installation de caméras de surveillance avec visualisation en temps réel, pour la sécurité de vos locaux.</p>
+      </div>
+      <div class="service-card reveal" data-cat="connect">
+        <div class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1.4" fill="#D4AF37"/><path d="M12 13v7"/></svg></div>
+        <h3>Installation d'antennes Starlink</h3><p>Mise en place d'une connexion internet par satellite, fiable même dans les zones mal desservies.</p>
+      </div>
+      <div class="service-card reveal" data-cat="support">
+        <div class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg></div>
+        <h3>Et bien plus encore</h3><p>Et tant d'autres services informatiques adaptés à vos besoins spécifiques — parlez-nous de votre projet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="portfolio" id="realisations">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>NOS RÉALISATIONS</span>
+      <h2>Un projet mené avec soin</h2>
+      <p>Un aperçu de nos interventions — d'autres réalisations seront ajoutées prochainement.</p>
+    </div>
+    <div class="port-grid" style="grid-template-columns:minmax(0,420px); justify-content:center;">
+      <div class="port-card reveal" onclick="openModal('modalPortfolio1')">
+        <div class="port-thumb"><svg viewBox="0 0 200 130" width="100%"><rect width="200" height="130" fill="#0D0C0A"/><rect x="14" y="14" width="172" height="14" rx="3" fill="#D4AF37" fill-opacity="0.15"/><rect x="20" y="40" width="6" height="6" rx="1" fill="none" stroke="#D4AF37"/><rect x="90" y="40" width="6" height="6" rx="1" fill="none" stroke="#D4AF37"/><rect x="160" y="40" width="6" height="6" rx="1" fill="none" stroke="#D4AF37"/><path d="M23 46v10h70v-10M93 46v10h70v-10M163 46v10" stroke="#D4AF37" stroke-opacity="0.5"/><rect x="55" y="80" width="6" height="6" rx="1" fill="none" stroke="#D4AF37"/><path d="M58 56v20" stroke="#D4AF37" stroke-opacity="0.5"/></svg></div>
+        <div class="port-info"><span class="port-tag">RÉSEAU & SUPPORT IT</span><h3>Awatech SARL</h3><p>Mise en place du réseau informatique et support IT en permanence.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="methode">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>NOTRE MÉTHODE</span>
+      <h2>Un processus clair, du premier échange à la mise en ligne</h2>
+      <p>Chaque projet suit les mêmes cinq étapes, pour garantir transparence et prévisibilité.</p>
+    </div>
+    <div class="process-list">
+      <div class="process-item reveal"><div class="process-num">01</div><div><h3>Découverte</h3><p>Analyse de vos besoins, de vos utilisateurs et de vos objectifs métier pour cadrer le projet.</p></div></div>
+      <div class="process-item reveal"><div class="process-num">02</div><div><h3>Conception</h3><p>Architecture technique, maquettes UX/UI et validation des parcours avant tout développement.</p></div></div>
+      <div class="process-item reveal"><div class="process-num">03</div><div><h3>Développement</h3><p>Construction agile en sprints courts, avec des points d'étape réguliers et des livrables testables.</p></div></div>
+      <div class="process-item reveal"><div class="process-num">04</div><div><h3>Déploiement</h3><p>Mise en production sécurisée, tests de charge et vérification de la conformité.</p></div></div>
+      <div class="process-item reveal"><div class="process-num">05</div><div><h3>Support</h3><p>Suivi continu, corrections, évolutions et accompagnement sur le long terme.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="configurator" id="configurateur">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>VOTRE PROJET, VOS OPTIONS</span>
+      <h2>Configurez votre demande en 3 étapes</h2>
+      <p>Sélectionnez vos options ci-dessous : nous préparons votre message et vous n'avez plus qu'à l'envoyer.</p>
+    </div>
+    <div class="config-box reveal">
+      <div class="config-grid">
+        <div class="config-group">
+          <label class="group-label">1. Type de projet</label>
+          <div class="option-set" id="configType">
+            <button class="option-chip" data-value="Installation de réseau informatique">Réseau informatique</button>
+            <button class="option-chip" data-value="Support IT">Support IT</button>
+            <button class="option-chip" data-value="Administration réseau">Administration réseau</button>
+            <button class="option-chip" data-value="Vidéosurveillance">Vidéosurveillance</button>
+            <button class="option-chip" data-value="Antenne Starlink">Antenne Starlink</button>
+            <button class="option-chip" data-value="Autre service">Autre service</button>
+          </div>
+        </div>
+        <div class="config-group">
+          <label class="group-label">2. Ampleur du projet</label>
+          <div class="option-set" id="configSize">
+            <button class="option-chip" data-value="petite">Petit projet</button>
+            <button class="option-chip" data-value="moyenne">Projet moyen</button>
+            <button class="option-chip" data-value="grande">Grand projet / entreprise</button>
+          </div>
+        </div>
+        <div class="config-group">
+          <label class="group-label">3. Délai souhaité</label>
+          <div class="option-set" id="configTime">
+            <button class="option-chip" data-value="urgent (moins d'un mois)">Urgent — moins d'un mois</button>
+            <button class="option-chip" data-value="1 à 3 mois">1 à 3 mois</button>
+            <button class="option-chip" data-value="flexible">Flexible</button>
+          </div>
+        </div>
+      </div>
+      <div class="config-summary">
+        <p id="configSummaryText">Sélectionnez vos options pour générer un résumé de votre demande.</p>
+        <button class="btn btn-primary" onclick="sendConfig()">Envoyer ma demande →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="team" id="equipe">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>L'ÉQUIPE</span>
+      <h2>Les personnes derrière Djumla Solution</h2>
+    </div>
+    <div class="team-grid" style="grid-template-columns:minmax(0,300px); justify-content:center;">
+      <div class="team-card reveal">
+        <div class="avatar-ring">IK</div>
+        <h4>Ikuta Kanyezi Tathis</h4><div class="team-role">Fondateur</div>
+        <p class="team-bio">À la tête de Djumla Solution, il accompagne personnellement chaque client, de l'installation au support continu.</p>
+        <div class="team-links"><a href="mailto:djumlasolution@gmail.com" aria-label="Email">@</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="advantages" id="avantages">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>POURQUOI DJUMLA</span>
+      <h2>Ce qui distingue notre façon de travailler</h2>
+    </div>
+    <div class="adv-grid">
+      <div class="adv-card reveal"><div class="adv-num mono">/01</div><h3>Expertise pluridisciplinaire</h3><p>Réseaux, support IT, vidéosurveillance et connectivité couverts par une seule équipe.</p></div>
+      <div class="adv-card reveal"><div class="adv-num mono">/02</div><h3>Solutions sur mesure</h3><p>Aucun montage standard : chaque installation est pensée pour vos locaux et vos contraintes.</p></div>
+      <div class="adv-card reveal"><div class="adv-num mono">/03</div><h3>Transparence totale</h3><p>Suivi de projet en temps réel et communication claire à chaque étape.</p></div>
+      <div class="adv-card reveal"><div class="adv-num mono">/04</div><h3>Support réactif</h3><p>Une équipe disponible pour intervenir rapidement en cas de besoin.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials" id="temoignages">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>ILS NOUS FONT CONFIANCE</span>
+      <h2>La parole à nos clients</h2>
+    </div>
+    <div class="test-grid" style="grid-template-columns:minmax(0,420px); justify-content:center;">
+      <div class="test-card reveal"><p class="test-quote">« Djumla Solution a mis en place notre réseau informatique et assure un support IT permanent et réactif. »</p><div class="test-person"><div class="avatar-sm"></div><div><div class="test-name">Awatech SARL</div><div class="test-role">Client</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="offers" id="offres">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>NOS FORMULES</span>
+      <h2>Des formules adaptées à chaque étape de croissance</h2>
+      <p>Chaque projet est unique : le contenu ci-dessous vous aide à situer votre besoin, un devis personnalisé est établi après notre échange.</p>
+    </div>
+    <div class="offer-grid">
+      <div class="offer-card reveal">
+        <span class="offer-tag">ESSENTIEL</span>
+        <h3>Pour démarrer</h3>
+        <p class="desc">Idéal pour équiper un petit bureau ou une petite structure.</p>
+        <ul class="offer-features">
+          <li>Installation de réseau informatique</li>
+          <li>Configuration de base</li>
+          <li>Support IT par email</li>
+          <li>Intervention ponctuelle</li>
+        </ul>
+        <button class="btn btn-ghost" onclick="openModal('modalQuote')">Demander un devis</button>
+      </div>
+      <div class="offer-card featured reveal">
+        <span class="offer-tag">CROISSANCE</span>
+        <h3>Pour les entreprises actives</h3>
+        <p class="desc">Pour les entreprises qui veulent une infrastructure fiable au quotidien.</p>
+        <ul class="offer-features">
+          <li>Réseau informatique complet</li>
+          <li>Administration réseau continue</li>
+          <li>Vidéosurveillance incluse</li>
+          <li>Support IT prioritaire, présentiel ou à distance</li>
+          <li>Suivi régulier dédié</li>
+        </ul>
+        <button class="btn btn-primary" onclick="openModal('modalQuote')">Demander un devis</button>
+      </div>
+      <div class="offer-card reveal">
+        <span class="offer-tag">SUR-MESURE</span>
+        <h3>Pour les besoins complexes</h3>
+        <p class="desc">Sites multiples, connectivité satellite et infrastructures étendues.</p>
+        <ul class="offer-features">
+          <li>Réseau multi-sites</li>
+          <li>Installation d'antenne Starlink</li>
+          <li>Vidéosurveillance étendue</li>
+          <li>Contrat de support sur mesure</li>
+        </ul>
+        <button class="btn btn-ghost" onclick="openModal('modalQuote')">Nous contacter</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="dot"></span>QUESTIONS FRÉQUENTES</span>
+      <h2>Vous vous posez des questions ?</h2>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Combien de temps dure une installation type ? <span class="plus">+</span></button>
+        <div class="faq-a"><p>Cela dépend de l'ampleur : une installation réseau simple se fait en quelques jours, un projet plus complet (réseau + vidéosurveillance + Starlink) peut prendre 1 à 3 semaines. Un délai précis est confirmé après visite des lieux.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Comment se déroule la première prise de contact ? <span class="plus">+</span></button>
+        <div class="faq-a"><p>Vous remplissez le formulaire ou le configurateur de projet ; nous revenons vers vous rapidement pour un premier échange gratuit et sans engagement.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Le support est-il disponible après l'installation ? <span class="plus">+</span></button>
+        <div class="faq-a"><p>Oui, un support IT est disponible en présentiel ou à distance après chaque installation, et des formules de suivi continu peuvent être mises en place selon vos besoins.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Intervenez-vous en dehors de Lubumbashi ? <span class="plus">+</span></button>
+        <div class="faq-a"><p>Contactez-nous pour vérifier notre disponibilité selon votre localisation — certaines interventions peuvent être organisées en dehors de la ville sur devis.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Comment obtenir un devis précis ? <span class="plus">+</span></button>
+        <div class="faq-a"><p>Utilisez le configurateur de projet ou le bouton « Demander un devis » : un devis chiffré est établi après analyse de votre besoin, sans engagement de votre part.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="container contact-grid">
+    <div class="contact-info reveal">
+      <span class="eyebrow"><span class="dot"></span>PARLONS DE VOTRE PROJET</span>
+      <h2>Un projet en tête ? Discutons-en.</h2>
+      <p>Décrivez-nous votre besoin, nous revenons vers vous sous 24h ouvrées avec les prochaines étapes.</p>
+      <div class="info-row"><div class="info-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></div><div><h4>Email</h4><p>djumlasolution@gmail.com</p></div></div>
+      <div class="info-row"><div class="info-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg></div><div><h4>Téléphone</h4><p>+243 810 201 751<br>+243 819 064 537</p></div></div>
+      <div class="info-row"><div class="info-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="1.6"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg></div><div><h4>Localisation</h4><p>Lubumbashi, RD Congo</p></div></div>
+      <div class="legal-box">
+        Djumla Solution SARL — RCCM : en cours d'enregistrement<br>
+        Lubumbashi, République Démocratique du Congo
+      </div>
+    </div>
+    <form onsubmit="handleSubmit(event)" class="reveal">
+      <div class="form-row">
+        <div class="field"><label for="fname">Nom complet</label><input id="fname" type="text" required placeholder="Votre nom"></div>
+        <div class="field"><label for="femail">Email</label><input id="femail" type="email" required placeholder="vous@entreprise.com"></div>
+      </div>
+      <div class="field"><label for="fsubject">Type de projet</label>
+        <select id="fsubject"><option>Installation de réseau informatique</option><option>Support IT</option><option>Administration réseau</option><option>Vidéosurveillance</option><option>Antenne Starlink</option><option>Autre</option></select>
+      </div>
+      <div class="field"><label for="fmessage">Message</label><textarea id="fmessage" rows="4" required placeholder="Parlez-nous de votre projet..."></textarea></div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Envoyer la demande</button>
+      <p class="form-note" id="formNote">Aucune donnée n'est transmise dans cette démo — ce formulaire est prêt à être connecté à votre messagerie.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="logo">
+          <svg class="logo-mark" viewBox="0 0 400 400" fill="none">
+            <defs><linearGradient id="goldGradFooter" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F3DA8C"/><stop offset="45%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#9C7A24"/></linearGradient></defs>
+            <rect x="6" y="6" width="388" height="388" rx="86" fill="#0D0C0A"/>
+            <rect x="6" y="6" width="388" height="388" rx="86" fill="none" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="4"/>
+            <g stroke="url(#goldGradFooter)" fill="none" stroke-linecap="round">
+              <path d="M255 118a80 80 0 0 1 0 113" stroke-width="10"/>
+              <path d="M272 101a104 104 0 0 1 0 147" stroke-width="9" stroke-opacity="0.6"/>
+            </g>
+            <circle cx="240" cy="174.5" r="11" fill="url(#goldGradFooter)"/>
+            <path transform="translate(100,170)" d="M0 0h58c48 0 79 30 79 76s-31 76-79 76h-58V0Zm40 34v84h16c27 0 42-15.5 42-42s-15-42-42-42h-16Z" fill="url(#goldGradFooter)"/>
+          </svg>
+          Djumla Solution
+        </a>
+        <p>Entreprise de services informatiques à Lubumbashi : réseaux, support IT, vidéosurveillance et connectivité, réunis pour accompagner votre entreprise au quotidien.</p>
+        <div class="newsletter"><input type="email" placeholder="Votre email"><button class="btn btn-primary" style="padding:10px 16px;">S'abonner</button></div>
+        <div class="socials" style="margin-top:18px;"><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Twitter / X">X</a><a href="#" aria-label="GitHub">gh</a></div>
+      </div>
+      <div class="footer-col"><h4>Services</h4><ul><li><a href="#services">Réseau informatique</a></li><li><a href="#services">Support IT</a></li><li><a href="#services">Vidéosurveillance</a></li><li><a href="#services">Antenne Starlink</a></li></ul></div>
+      <div class="footer-col"><h4>Entreprise</h4><ul><li><a href="#apropos">Qui sommes-nous</a></li><li><a href="#equipe">Équipe</a></li><li><a href="#offres">Offres</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Légal</h4><ul><li><a href="#">Mentions légales</a></li><li><a href="#">Politique de confidentialité</a></li><li><a href="#">CGV</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Djumla Solution SARL. Tous droits réservés.</span><span class="mono">RCCM : en cours d'enregistrement</span></div>
+  </div>
+</footer>
+
+<!-- Modale Espace Client -->
+<div class="modal-overlay" id="modalClient">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalClient')">&times;</button>
+    <h3>Espace client</h3>
+    <p class="modal-sub">Accédez au suivi de vos projets, factures et échanges avec votre équipe dédiée.</p>
+    <form onsubmit="event.preventDefault(); alert('Portail client — démonstration uniquement.');">
+      <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" required placeholder="vous@entreprise.com"></div>
+      <div class="field"><label for="cPass">Mot de passe</label><input id="cPass" type="password" required placeholder="••••••••"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:6px;">Se connecter</button>
+      <p class="form-note">Pas encore de compte ? <a href="#contact" style="color:var(--gold-light);" onclick="closeModal('modalClient')">Contactez-nous</a> pour en créer un.</p>
+    </form>
+  </div>
+</div>
+
+<!-- Modale Devis -->
+<div class="modal-overlay" id="modalQuote">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalQuote')">&times;</button>
+    <h3>Demander un devis</h3>
+    <p class="modal-sub">Un aperçu rapide de votre besoin — nous revenons vers vous sous 24h ouvrées.</p>
+    <form onsubmit="event.preventDefault(); alert('Merci ! Votre demande de devis a été transmise (démonstration).'); closeModal('modalQuote');">
+      <div class="field"><label for="qName">Nom</label><input id="qName" type="text" required placeholder="Votre nom"></div>
+      <div class="field"><label for="qEmail">Email</label><input id="qEmail" type="email" required placeholder="vous@entreprise.com"></div>
+      <div class="field"><label for="qType">Type de service</label>
+        <select id="qType"><option>Installation de réseau informatique</option><option>Support IT</option><option>Administration réseau</option><option>Vidéosurveillance</option><option>Antenne Starlink</option></select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Envoyer</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modale Portfolio -->
+<div class="modal-overlay" id="modalPortfolio1">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modalPortfolio1')">&times;</button>
+    <h3>Awatech SARL</h3>
+    <p class="modal-sub">Mise en place complète du réseau informatique d'Awatech SARL, avec un support IT assuré en permanence pour garantir la continuité de leurs activités.</p>
+  </div>
+</div>
+
+<script>
+  // Menu mobile
+  const burger = document.getElementById('burgerBtn');
+  const navList = document.getElementById('navList');
+  burger.addEventListener('click', () => {
+    const open = navList.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+  navList.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { navList.classList.remove('open'); burger.setAttribute('aria-expanded','false'); }));
+
+  // Reveal au scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Filtre services
+  function filterServices(cat, btn){
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#servicesGrid .service-card').forEach(card => {
+      card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+    });
+  }
+
+  // FAQ accordion
+  function toggleFaq(btn){
+    const item = btn.parentElement;
+    const answer = item.querySelector('.faq-a');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => { i.classList.remove('open'); i.querySelector('.faq-a').style.maxHeight = null; });
+    if(!isOpen){ item.classList.add('open'); answer.style.maxHeight = answer.scrollHeight + 'px'; }
+  }
+
+  // Configurateur de projet
+  let configState = { type:null, size:null, time:null };
+  ['configType','configSize','configTime'].forEach(id => {
+    document.getElementById(id).querySelectorAll('.option-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const group = chip.parentElement;
+        group.querySelectorAll('.option-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        const key = id === 'configType' ? 'type' : id === 'configSize' ? 'size' : 'time';
+        configState[key] = chip.dataset.value;
+        updateConfigSummary();
+      });
+    });
+  });
+  function updateConfigSummary(){
+    const el = document.getElementById('configSummaryText');
+    if(configState.type || configState.size || configState.time){
+      el.innerHTML = 'Votre demande : <strong>' + (configState.type || '—') + '</strong>, ampleur <strong>' + (configState.size || '—') + '</strong>, délai <strong>' + (configState.time || '—') + '</strong>.';
+    } else {
+      el.textContent = 'Sélectionnez vos options pour générer un résumé de votre demande.';
+    }
+  }
+  function sendConfig(){
+    const msg = `Bonjour, je souhaite un devis pour un projet de type "${configState.type || 'à préciser'}", d'ampleur "${configState.size || 'à préciser'}", avec un délai souhaité de "${configState.time || 'à préciser'}".`;
+    document.getElementById('fmessage').value = msg;
+    document.getElementById('fsubject').value = configState.type || 'Installation de réseau informatique';
+    document.getElementById('contact').scrollIntoView({ behavior:'smooth' });
+    document.getElementById('fname').focus();
+  }
+
+  // Modales
+  function openModal(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => { if(e.target === ov) closeModal(ov.id); });
+  });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape'){ document.querySelectorAll('.modal-overlay.open').forEach(ov => closeModal(ov.id)); } });
+
+  // Formulaire de contact (démo)
+  function handleSubmit(e){
+    e.preventDefault();
+    const note = document.getElementById('formNote');
+    note.textContent = "Merci ! Votre demande a bien été prise en compte (démonstration).";
+    note.style.color = 'var(--gold-light)';
+    e.target.reset();
+  }
+
+  // Réseau animé du hero
+  const canvas = document.getElementById('network-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, points;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){ w = canvas.width = canvas.offsetWidth; h = canvas.height = canvas.offsetHeight; }
+  function initPoints(){
+    const count = Math.min(70, Math.floor((w*h)/18000));
+    points = Array.from({length: count}, () => ({ x: Math.random()*w, y: Math.random()*h, vx:(Math.random()-0.5)*0.25, vy:(Math.random()-0.5)*0.25 }));
+  }
+  function step(){
+    ctx.clearRect(0,0,w,h);
+    points.forEach(p => { p.x += p.vx; p.y += p.vy; if(p.x<0||p.x>w) p.vx*=-1; if(p.y<0||p.y>h) p.vy*=-1; });
+    for(let i=0;i<points.length;i++){
+      for(let j=i+1;j<points.length;j++){
+        const a=points[i], b=points[j]; const d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<130){ ctx.strokeStyle = `rgba(212,175,55,${0.16*(1-d/130)})`; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+      }
+    }
+    points.forEach(p => { ctx.fillStyle='rgba(235,205,115,0.6)'; ctx.beginPath(); ctx.arc(p.x,p.y,1.6,0,Math.PI*2); ctx.fill(); });
+    if(!reducedMotion) requestAnimationFrame(step);
+  }
+  window.addEventListener('resize', () => { resize(); initPoints(); });
+  resize(); initPoints(); step();
+</script>
+</body>
+</html>
